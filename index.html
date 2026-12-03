@@ -151,33 +151,41 @@
 </head>
 <body>
 <div class="app-layout">
-    <aside class="sidebar">
-        <div>
+       <aside class="sidebar" style="position:relative;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div class="brand">
-                <h1 id="tituloApp">MiCajaPro <span class="badge">v5</span></h1>
-                <span class="empresa-sub" id="subtituloEmpresa">Control Contable · Nube Activa</span>
+                <h1 id="tituloApp">MiCajaPro <span class="badge">PRO</span></h1>
+                <span class="empresa-sub" id="subtituloEmpresa">Control Contable Inteligente</span>
             </div>
-
-            <div class="sync-pill" onclick="toggleCloud()">
-                <span id="estadoNubeTexto">☁️ Modo local (Pulsa para sincronizar)</span>
-                <span style="font-weight:800; color:#60a5fa;">Conectar</span>
-            </div>
-
-            <div class="trimestres">
-                <button class="trim-btn trim-activo" onclick="cambiarTrimestre(1, this)">1T · Ene–Mar</button>
-                <button class="trim-btn" onclick="cambiarTrimestre(2, this)">2T · Abr–Jun</button>
-                <button class="trim-btn" onclick="cambiarTrimestre(3, this)">3T · Jul–Sep</button>
-                <button class="trim-btn" onclick="cambiarTrimestre(4, this)">4T · Oct–Dic</button>
-            </div>
+            <button onclick="toggleMenuPrincipal()" style="background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:8px 12px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                ☰ <span style="font-size:12px;">Menú</span>
+            </button>
         </div>
 
-<div class="nav-acciones">
-                        <button class="btn-nav" id="btnInstalarApp" style="background:linear-gradient(135deg,#10b981,#059669); color:white; box-shadow:0 4px 12px rgba(16,185,129,0.4);" onclick="instalarAppUnClic()">📲 Instalar App en tu dispositivo</button>
-            <button class="btn-nav btn-cloud" onclick="toggleCloud()">☁️ Cuenta Nube (PC ↔ Móvil)</button>
-            <button class="btn-nav btn-excel" onclick="exportarCSV()">📥 Exportar Gestoría (CSV)</button>
-            <button class="btn-nav btn-config" onclick="toggleConfig()">⚙️ Ajustes Empresa</button>
-            <button class="btn-nav btn-backup" onclick="descargarCopia()">💾 Copia Seguridad</button>
-            <button class="btn-nav btn-backup" onclick="document.getElementById('fileImport').click()">📂 Restaurar Copia</button>
+        <div class="sync-pill" onclick="toggleCloud()" style="margin-top:8px;">
+            <span id="estadoNubeTexto">☁️ Modo local (Pulsa para sincronizar)</span>
+            <span style="font-weight:800; color:#60a5fa;">Conectar</span>
+        </div>
+
+        <div class="trimestres">
+            <button class="trim-btn trim-activo" onclick="cambiarTrimestre(1, this)">1T · Ene-Mar</button>
+            <button class="trim-btn" onclick="cambiarTrimestre(2, this)">2T · Abr-Jun</button>
+            <button class="trim-btn" onclick="cambiarTrimestre(3, this)">3T · Jul-Sep</button>
+            <button class="trim-btn" onclick="cambiarTrimestre(4, this)">4T · Oct-Dic</button>
+        </div>
+
+        <!-- MENÚ DESPLEGABLE PROFESIONAL -->
+        <div id="menuDesplegablePro" class="oculto" style="margin-top:12px; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; box-shadow:0 12px 28px rgba(0,0,0,0.35);">
+            <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:#94a3b8; font-weight:700; padding:2px 6px;">Herramientas y Gestión</div>
+            <button class="btn-nav" id="btnInstalarApp" style="background:linear-gradient(135deg, #10b981, #059669); color:white;">📲 Instalar App en dispositivo</button>
+            <button class="btn-nav btn-cloud" onclick="toggleCloud(); toggleMenuPrincipal();">☁️ Sincronización Nube (PC ↔ Móvil)</button>
+            <button class="btn-nav btn-config" onclick="toggleConfig(); toggleMenuPrincipal();">⚙️ Ajustes de Empresa y Categorías</button>
+            <button class="btn-nav" style="background:#312e81; color:#e0e7ff;" onclick="toggleFiscal(); toggleMenuPrincipal();">📊 Previsión Fiscal (IVA 303 + IRPF)</button>
+            <button class="btn-nav btn-excel" onclick="exportarCSV(); toggleMenuPrincipal();">📤 Exportar Excel para Gestoría (CSV)</button>
+            <div style="height:1px; background:#334155; margin:4px 0;"></div>
+            <button class="btn-nav btn-backup" onclick="descargarCopia(); toggleMenuPrincipal();">💾 Descargar Copia de Seguridad</button>
+            <button class="btn-nav btn-backup" onclick="document.getElementById('fileImport').click(); toggleMenuPrincipal();">📂 Restaurar Copia de Seguridad</button>
+            <button class="btn-nav" style="background:transparent; color:#94a3b8; font-size:11px;" onclick="document.getElementById('modalLegal').classList.remove('oculto'); toggleMenuPrincipal();">⚖️ Privacidad (RGPD) y Aviso Legal</button>
             <input type="file" id="fileImport" accept=".json" style="display:none" onchange="restaurarCopia(event)">
         </div>
     </aside>
@@ -329,15 +337,31 @@
                 </div>
             </div>
 
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
             <div class="card">
-                <div class="card-title"><span>Desglose por Categoría</span></div>
+                <div class="card-title"><span>💳 Desglose por Forma de Pago</span></div>
+                <div id="desglosePagos"></div>
+            </div>
+            <div class="card">
+                <div class="card-title"><span>🏷️ Desglose por Categoría</span></div>
                 <div id="desgloseCategorias"></div>
             </div>
         </div>
-                <footer style="text-align:center; font-size:11px; color:#64748b; padding:12px 0 24px;">
-            MiCajaPro · Herramienta de control interno y precontabilidad (no sustituye a un software de facturación certificada).<br>
-            <a href="#" onclick="document.getElementById('modalLegal').classList.remove('oculto'); return false;" style="color:#2563eb; font-weight:700; text-decoration:none;">Política de Privacidad, Protección de Datos (RGPD / LOPDGDD) y Aviso Legal</a>
-        </footer>
+
+        <!-- PANEL PREVISIÓN FISCAL (DESDE MENÚ) -->
+        <div id="panelFiscal" class="card oculto" style="border:2px solid #4f46e5; background:#f8fafc;">
+            <div class="card-title">
+                <span>📊 Previsión Fiscal Estimada del Trimestre</span>
+                <button class="btn-del" onclick="toggleFiscal()">✕ Cerrar</button>
+            </div>
+            <div id="contenidoFiscal" style="font-size:13px; line-height:1.6;"></div>
+        </div>
+    </div>
+
+    <footer style="text-align:center; font-size:11px; color:#64748b; padding:14px 0 24px;">
+        <strong>MiCajaPro</strong> · Gestión Contable y Previsión Fiscal para Autónomos
+    </footer>
+
 
         <div id="modalLegal" class="oculto" style="position:fixed; inset:0; background:rgba(15,23,42,0.7); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;">
             <div style="background:white; max-width:560px; width:100%; max-height:85vh; overflow-y:auto; border-radius:18px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.3); font-size:12px; line-height:1.55; color:#334155;">
@@ -347,7 +371,7 @@
                 </div>
                 <p style="margin-bottom:8px;"><strong>1. Responsable del tratamiento:</strong> Juan Pérez Camacho (Conil de la Frontera, Cádiz). Contacto para soporte o ejercicio de derechos: <strong>golahconil@gmail.com</strong>.</p>
                 <p style="margin-bottom:8px;"><strong>2. Uso local vs. Sincronización en la nube:</strong> En modo local, todos los datos se guardan exclusivamente en la memoria del navegador del propio usuario sin transmisión a servidores externos. Únicamente para usuarios autorizados mediante código de invitación que activen la sincronización en la nube, el correo electrónico y los apuntes internos se almacenan cifrados para prestar dicho servicio.</p>
-                <p style="margin-bottom:8px;"><strong>3. Alojamiento y seguridad (Encargados del tratamiento):</strong> La web se aloja en <strong>Netlify</strong> y la sincronización autorizada en <strong>Supabase</strong> (servidores ubicados en la Unión Europea, Fráncfort) con aislamiento estricto por usuario. Las métricas anónimas de uso se recogen mediante <strong>GoatCounter</strong> sin cookies ni rastreo personal.</p>
+                <p style="margin-bottom:8px;"><strong>3. Alojamiento y seguridad (Encargados del tratamiento):</strong> La web se aloja en <strong>infraestructura cloud europea</strong> y la sincronización autorizada en <strong>Supabase</strong> (servidores ubicados en la Unión Europea, Fráncfort) con aislamiento estricto por usuario. Las métricas anónimas de uso se recogen mediante <strong>GoatCounter</strong> sin cookies ni rastreo personal.</p>
                 <p style="margin-bottom:8px;"><strong>4. Conservación y derechos (RGPD / LOPDGDD):</strong> Puedes exportar o borrar tus datos locales en cualquier momento desde la propia aplicación o solicitar la supresión definitiva de tu cuenta sincronizada enviando un correo a <strong>golahconil@gmail.com</strong>.</p>
                 <p style="margin-bottom:0;"><strong>5. Naturaleza de la herramienta:</strong> MiCajaPro es una aplicación gratuita de apoyo para el control interno de caja y precontabilidad. No constituye asesoramiento fiscal ni sustituye a un sistema informático de facturación certificada.</p>
             </div>
@@ -821,6 +845,97 @@
         } else {
             alert('📲 Cómo instalar MiCajaPro en tu teléfono:\n\n• En Samsung Internet: pulsa las 3 rayitas (≡) abajo a la derecha > "Añadir página a" > "Pantalla de inicio".\n• En Chrome: pulsa los 3 puntitos (⋮) arriba a la derecha > "Instalar aplicación".\n• En iPhone (Safari): pulsa Compartir (↑) abajo > "Añadir a pantalla de inicio".');
         }
+    }
+    function toggleMenuPrincipal() {
+        document.getElementById('menuDesplegablePro').classList.toggle('oculto');
+    }
+
+    function toggleFiscal() {
+        const panel = document.getElementById('panelFiscal');
+        panel.classList.toggle('oculto');
+        if (!panel.classList.contains('oculto')) {
+            actualizarResumenPro();
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function actualizarResumenPro() {
+        const movsTrim = movimientos.filter(m => {
+            const fStr = Array.isArray(m.fecha) ? m.fecha[0] : String(m.fecha || '');
+            const partes = fStr.includes('-') ? fStr.split('-') : fStr.split('/');
+            const mes = parseInt(partes[1]);
+            return Math.ceil(mes / 3) === trimestreActual;
+        });
+
+        // 1. Desglose por forma de pago
+        const pagos = {};
+        movsTrim.forEach(m => {
+            const metodo = m.pago || 'Banco / Transferencia';
+            if (!pagos[metodo]) pagos[metodo] = { ing: 0, gas: 0 };
+            const total = parseFloat(m.total || m.importe || 0);
+            if (m.tipo === 'ingreso') pagos[metodo].ing += total;
+            else pagos[metodo].gas += total;
+        });
+
+        const contPagos = document.getElementById('desglosePagos');
+        if (contPagos) {
+            const claves = Object.keys(pagos);
+            contPagos.innerHTML = claves.length === 0
+                ? '<div style="font-size:12px; color:#94a3b8;">Sin movimientos en este trimestre.</div>'
+                : claves.map(k => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px;">
+                        <span style="font-weight:600; color:#334155;">${k}</span>
+                        <span>
+                            <span style="color:#16a34a; font-weight:700;">+${pagos[k].ing.toFixed(2)} €</span> · 
+                            <span style="color:#dc2626; font-weight:700;">-${pagos[k].gas.toFixed(2)} €</span>
+                        </span>
+                    </div>`).join('');
+        }
+
+        // 2. Previsión Fiscal (IVA 303 + IRPF 130)
+        const contFiscal = document.getElementById('contenidoFiscal');
+        if (contFiscal) {
+            let baseIng = 0, ivaRep = 0, baseGas = 0, ivaSop = 0;
+            movsTrim.forEach(m => {
+                const b = parseFloat(m.base || 0);
+                const iv = parseFloat(m.iva || 0);
+                if (m.tipo === 'ingreso') { baseIng += b; ivaRep += iv; }
+                else { baseGas += b; ivaSop += iv; }
+            });
+            const resIva = ivaRep - ivaSop;
+            const beneficio = baseIng - baseGas;
+            const irpfEst = beneficio > 0 ? beneficio * 0.20 : 0;
+            const totalReservar = (resIva > 0 ? resIva : 0) + irpfEst;
+
+            contFiscal.innerHTML = `
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-top:8px;">
+                    <div style="background:white; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+                        <div style="font-size:11px; color:#64748b;">IVA a liquidar (Mod. 303)</div>
+                        <div style="font-size:17px; font-weight:800; color:${resIva >= 0 ? '#d97706' : '#16a34a'};">${resIva.toFixed(2)} €</div>
+                        <div style="font-size:11px; color:#94a3b8;">Repercutido ${ivaRep.toFixed(2)}€ - Soportado ${ivaSop.toFixed(2)}€</div>
+                    </div>
+                    <div style="background:white; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+                        <div style="font-size:11px; color:#64748b;">IRPF 20% estimado (Mod. 130)</div>
+                        <div style="font-size:17px; font-weight:800; color:#2563eb;">${irpfEst.toFixed(2)} €</div>
+                        <div style="font-size:11px; color:#94a3b8;">Sobre beneficio neto de ${beneficio.toFixed(2)} €</div>
+                    </div>
+                    <div style="background:#eef2ff; padding:10px; border-radius:10px; border:1px solid #c7d2fe;">
+                        <div style="font-size:11px; color:#4338ca; font-weight:700;">Total recomendado apartar</div>
+                        <div style="font-size:18px; font-weight:800; color:#312e81;">${totalReservar.toFixed(2)} €</div>
+                        <div style="font-size:11px; color:#4f46e5;">Previsión trimestre ${trimestreActual}T</div>
+                    </div>
+                </div>`;
+        }
+    }
+
+    const renderizarOriginal = renderizar;
+    renderizar = function() {
+        renderizarOriginal();
+        actualizarResumenPro();
+    };
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        setTimeout(() => { try { registrarEvento('abierta-desde-icono'); } catch(e) {} }, 1500);
     }
 
 comprobarAccesoPro();
