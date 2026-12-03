@@ -178,10 +178,11 @@
         <div id="menuDesplegablePro" class="oculto" style="margin-top:12px; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; box-shadow:0 12px 28px rgba(0,0,0,0.35);">
             <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:#94a3b8; font-weight:700; padding:2px 6px;">Herramientas y Gestión</div>
             <button class="btn-nav" id="btnInstalarApp" onclick="instalarAppManual()" style="background:linear-gradient(135deg, #10b981, #059669); color:white;">📲 Instalar App en dispositivo</button>
-            <button class="btn-nav btn-cloud" onclick="toggleCloud(); toggleMenuPrincipal();">☁️ Sincronización Nube (PC ↔ Móvil)</button>
-            <button class="btn-nav btn-config" onclick="toggleConfig(); toggleMenuPrincipal();">⚙️ Ajustes de Empresa y Categorías</button>
-            <button class="btn-nav" style="background:#312e81; color:#e0e7ff;" onclick="toggleFiscal(); toggleMenuPrincipal();">📊 Previsión Fiscal (IVA 303 + IRPF)</button>
-            <button class="btn-nav btn-excel" onclick="exportarCSV(); toggleMenuPrincipal();">📤 Exportar Excel para Gestoría (CSV)</button>
+                    <button class="btn-nav btn-cloud" onclick="toggleCloud(); toggleMenuPrincipal();" style="display:flex; justify-content:space-between; align-items:center;"><span>☁️ Sincronización Nube (PC ↔ Móvil)</span><span style="background:#f59e0b; color:#0f172a; font-size:9px; font-weight:900; padding:2px 6px; border-radius:99px;">PRO</span></button>
+         <button class="btn-nav btn-config" onclick="toggleConfig(); toggleMenuPrincipal();">⚙️ Ajustes de Empresa y Categorías</button>
+         <button class="btn-nav" style="background:#312e81; color:#e0e7ff; display:flex; justify-content:space-between; align-items:center;" onclick="toggleFiscal(); toggleMenuPrincipal();"><span>📊 Previsión Fiscal (IVA 303 + IRPF)</span><span style="background:#f59e0b; color:#0f172a; font-size:9px; font-weight:900; padding:2px 6px; border-radius:99px;">PRO</span></button>
+         <button class="btn-nav btn-excel" onclick="exportarCSV(); toggleMenuPrincipal();" style="display:flex; justify-content:space-between; align-items:center;"><span>📤 Exportar Excel para Gestoría (CSV)</span><span style="background:#f59e0b; color:#0f172a; font-size:9px; font-weight:900; padding:2px 6px; border-radius:99px;">PRO</span></button>
+
             <div style="height:1px; background:#334155; margin:4px 0;"></div>
             <button class="btn-nav btn-backup" onclick="descargarCopia(); toggleMenuPrincipal();">💾 Descargar Copia de Seguridad</button>
             <button class="btn-nav btn-backup" onclick="document.getElementById('fileImport').click(); toggleMenuPrincipal();">📂 Restaurar Copia de Seguridad</button>
@@ -482,15 +483,16 @@
     }
 
     function desbloquearNube() {
-        const cod = document.getElementById('codigoProInput').value.trim().toUpperCase();
-        if (cod === CODIGO_PRO_VALIDO) {
-            localStorage.setItem('mcp_pro_activo', '1');
-            comprobarAccesoPro();
-            alert('🎉 ¡Código válido! Ya puedes iniciar sesión o crear tu cuenta en la nube.');
-        } else {
-            alert('❌ Código no válido. Solicita tu código de invitación al administrador.');
-        }
-    }
+     const cod = document.getElementById('codigoProInput').value.trim().toUpperCase();
+     if (cod === CODIGO_PRO_VALIDO) {
+         localStorage.setItem('mcp_pro_activo', '1');
+         comprobarAccesoPro();
+         alert('🎉 ¡Código PRO activado! Ya tienes acceso completo a:\n\n• ☁️ Sincronización Nube (PC ↔ Móvil)\n• 📊 Previsión Fiscal (IVA 303 + IRPF)\n• 📤 Exportar Excel para Gestoría (CSV)');
+     } else {
+         alert('❌ Código no válido. Solicita tu código PRO al administrador.');
+     }
+ }
+
 
     function actualizarEstadoVisualNube(conectado, email = '') {
         const pill = document.getElementById('estadoNubeTexto');
@@ -909,6 +911,7 @@
     }
 
     function exportarCSV() {
+           if (!esUsuarioPro()) return;
         if (!movimientos.length) return alert('No hay datos para exportar.');
         let csv = 'Fecha;Documento;Tipo;Concepto;Categoria;Pago;Base Imponible;Cuota IVA;% IVA;Total\n';
         movimientos.forEach(m => {
@@ -981,14 +984,24 @@
         document.getElementById('menuDesplegablePro').classList.toggle('oculto');
     }
 
-    function toggleFiscal() {
-        const panel = document.getElementById('panelFiscal');
-        panel.classList.toggle('oculto');
-        if (!panel.classList.contains('oculto')) {
-            actualizarResumenPro();
-            panel.scrollIntoView({ behavior: 'smooth' });
-        }
-    }
+    function esUsuarioPro() {
+     if (localStorage.getItem('mcp_pro_activo') === '1' || usuarioNube) return true;
+     alert('🔒 Función exclusiva MiCajaPro PRO\n\nIntroduce tu código de activación PRO para desbloquear:\n• ☁️ Sincronización Nube (PC ↔ Móvil)\n• 📊 Previsión Fiscal (IVA 303 + IRPF)\n• 📤 Exportar Excel para Gestoría');
+     const panelCloud = document.getElementById('panelCloud');
+     if (panelCloud && panelCloud.classList.contains('oculto')) toggleCloud();
+     return false;
+ }
+
+ function toggleFiscal() {
+     if (!esUsuarioPro()) return;
+     const panel = document.getElementById('panelFiscal');
+     panel.classList.toggle('oculto');
+     if (!panel.classList.contains('oculto')) {
+         actualizarResumenPro();
+         panel.scrollIntoView({ behavior: 'smooth' });
+     }
+ }
+
 
        function actualizarResumenPro() {
         const anioSel = document.getElementById('filtroAnioInput') ? document.getElementById('filtroAnioInput').value : '';
