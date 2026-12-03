@@ -177,7 +177,7 @@
         <!-- MENÚ DESPLEGABLE PROFESIONAL -->
         <div id="menuDesplegablePro" class="oculto" style="margin-top:12px; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; box-shadow:0 12px 28px rgba(0,0,0,0.35);">
             <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:#94a3b8; font-weight:700; padding:2px 6px;">Herramientas y Gestión</div>
-            <button class="btn-nav" id="btnInstalarApp" style="background:linear-gradient(135deg, #10b981, #059669); color:white;">📲 Instalar App en dispositivo</button>
+            <button class="btn-nav" id="btnInstalarApp" onclick="instalarAppManual()" style="background:linear-gradient(135deg, #10b981, #059669); color:white;">📲 Instalar App en dispositivo</button>
             <button class="btn-nav btn-cloud" onclick="toggleCloud(); toggleMenuPrincipal();">☁️ Sincronización Nube (PC ↔ Móvil)</button>
             <button class="btn-nav btn-config" onclick="toggleConfig(); toggleMenuPrincipal();">⚙️ Ajustes de Empresa y Categorías</button>
             <button class="btn-nav" style="background:#312e81; color:#e0e7ff;" onclick="toggleFiscal(); toggleMenuPrincipal();">📊 Previsión Fiscal (IVA 303 + IRPF)</button>
@@ -1045,6 +1045,18 @@
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
         setTimeout(() => { try { registrarEvento('abierta-desde-icono'); } catch(e) {} }, 1500);
     }
+function instalarAppManual() {
+    try { registrarEvento('instalada-boton'); } catch(e) {}
+    if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+    } else {
+        const esIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        alert(esIos
+            ? '📲 Para instalar MiCajaPro en iPhone/iPad:\n\n1. Pulsa el botón Compartir (cuadrado con flecha hacia arriba abajo).\n2. Elige "Añadir a pantalla de inicio".'
+            : '📲 Para instalar MiCajaPro en tu móvil:\n\n1. Pulsa los 3 puntitos (⋮) arriba a la derecha de Chrome.\n2. Toca "Instalar aplicación" o "Añadir a pantalla de inicio".');
+    }
+}
 
 comprobarAccesoPro();
 
