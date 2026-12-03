@@ -311,10 +311,48 @@
         <!-- ÁREA DE TRABAJO -->
         <div class="workspace-grid">
             <div class="card">
-                <div class="card-title">
-                    <span id="tituloListado">Movimientos del 1T</span>
-                    <input type="text" id="buscadorInput" placeholder="🔍 Filtrar..." style="max-width:190px; padding:6px 10px; font-size:12px;" oninput="renderizar()">
+             
+                      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span id="tituloListado" style="font-weight:800; font-size:15px; color:#0f172a;">Movimientos del 1T</span>
+                    <div style="display:flex; gap:4px; background:#f1f5f9; padding:3px; border-radius:8px;">
+                        <button id="btnFiltroTodos" onclick="setFiltroTipo('todos')" style="border:none; background:#2563eb; color:white; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">Todos</button>
+                        <button id="btnFiltroIngresos" onclick="setFiltroTipo('ingreso')" style="border:none; background:transparent; color:#475569; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">🟢 Ingresos</button>
+                        <button id="btnFiltroGastos" onclick="setFiltroTipo('gasto')" style="border:none; background:transparent; color:#475569; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">🔴 Gastos</button>
+                    </div>
                 </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:8px;">
+                    <input type="text" id="buscadorInput" placeholder="🔍 Concepto, cat., doc, fecha..." oninput="renderizar()" style="padding:7px 10px; font-size:12px;">
+                    <select id="filtroMesInput" onchange="renderizar()" style="padding:7px 8px; font-size:12px;">
+                        <option value="">📅 Todo el trimestre</option>
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                    <select id="filtroAnioInput" onchange="renderizar()" style="padding:7px 8px; font-size:12px;">
+                        <option value="">🗓️ Todos los años</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                </div>
+
+                <div id="barraFiltroActivo" class="oculto" style="display:flex; justify-content:space-between; align-items:center; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700;">
+                    <span id="textoFiltroActivo"></span>
+                    <button onclick="limpiarFiltrosExtra()" style="background:#2563eb; color:white; border:none; border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">✕ Ver todo</button>
+                </div>
+            </div>
+        
                 <div class="vista-movil-lista" id="listaMovil"></div>
                 <div class="vista-pc-tabla">
                     <table>
@@ -670,8 +708,48 @@
         return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
     }
 
+        let filtroTipoActivo = 'todos';
+    let filtroCategoriaActivo = '';
+    let filtroPagoActivo = '';
+
+    function setFiltroTipo(tipo) {
+        filtroTipoActivo = tipo;
+        document.getElementById('btnFiltroTodos').style.background = tipo === 'todos' ? '#2563eb' : 'transparent';
+        document.getElementById('btnFiltroTodos').style.color = tipo === 'todos' ? 'white' : '#475569';
+        document.getElementById('btnFiltroIngresos').style.background = tipo === 'ingreso' ? '#16a34a' : 'transparent';
+        document.getElementById('btnFiltroIngresos').style.color = tipo === 'ingreso' ? 'white' : '#475569';
+        document.getElementById('btnFiltroGastos').style.background = tipo === 'gasto' ? '#dc2626' : 'transparent';
+        document.getElementById('btnFiltroGastos').style.color = tipo === 'gasto' ? 'white' : '#475569';
+        renderizar();
+    }
+
+    function seleccionarCategoriaFiltro(cat) {
+        filtroCategoriaActivo = (filtroCategoriaActivo === cat) ? '' : cat;
+        filtroPagoActivo = '';
+        renderizar();
+        document.getElementById('tituloListado').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function seleccionarPagoFiltro(pago) {
+        filtroPagoActivo = (filtroPagoActivo === pago) ? '' : pago;
+        filtroCategoriaActivo = '';
+        renderizar();
+        document.getElementById('tituloListado').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function limpiarFiltrosExtra() {
+        filtroCategoriaActivo = '';
+        filtroPagoActivo = '';
+        filtroTipoActivo = 'todos';
+        document.getElementById('buscadorInput').value = '';
+        document.getElementById('filtroMesInput').value = '';
+        setFiltroTipo('todos');
+    }
+
     function renderizar() {
-        const filtro = document.getElementById('buscadorInput').value.toLowerCase();
+        const filtro = document.getElementById('buscadorInput').value.toLowerCase().trim();
+        const mesSel = document.getElementById('filtroMesInput').value;
+        const anioSel = document.getElementById('filtroAnioInput').value;
         const listaMovil = document.getElementById('listaMovil');
         const tablaPc = document.getElementById('tablaPcBody');
         const desgloseDiv = document.getElementById('desgloseCategorias');
@@ -683,15 +761,40 @@
         let porCat = {};
 
         const filtrados = movimientos.filter(m => {
-                     const fStr = Array.isArray(m.fecha) ? m.fecha[0] : String(m.fecha || '');
+            const fStr = Array.isArray(m.fecha) ? m.fecha[0] : String(m.fecha || '');
             const partes = fStr.includes('-') ? fStr.split('-') : fStr.split('/');
+            const anio = fStr.includes('-') ? partes[0] : partes[2];
             const mes = parseInt(partes[1]);
-
             const trim = Math.floor((mes - 1) / 3) + 1;
-            const coincideTrim = trim === trimestreActual;
-            const coincideTexto = !filtro || m.concepto.toLowerCase().includes(filtro) || m.categoria.toLowerCase().includes(filtro) || (m.numDoc && m.numDoc.toLowerCase().includes(filtro));
-            return coincideTrim && coincideTexto;
+
+            const coincidePeriodo = mesSel ? (mes === parseInt(mesSel)) : (trim === trimestreActual);
+            const coincideAnio = !anioSel || (String(anio) === String(anioSel));
+            const coincideTipo = (filtroTipoActivo === 'todos') || (m.tipo === filtroTipoActivo);
+            const coincideCat = !filtroCategoriaActivo || (m.categoria === filtroCategoriaActivo);
+            const pagoMov = m.pago || 'Banco / Transferencia';
+            const coincidePago = !filtroPagoActivo || (pagoMov === filtroPagoActivo);
+            const coincideTexto = !filtro ||
+                (m.concepto || '').toLowerCase().includes(filtro) ||
+                (m.categoria || '').toLowerCase().includes(filtro) ||
+                pagoMov.toLowerCase().includes(filtro) ||
+                (m.numDoc || '').toLowerCase().includes(filtro) ||
+                fStr.toLowerCase().includes(filtro);
+
+            return coincidePeriodo && coincideAnio && coincideTipo && coincideCat && coincidePago && coincideTexto;
         });
+
+        const barraActiva = document.getElementById('barraFiltroActivo');
+        const textoActivo = document.getElementById('textoFiltroActivo');
+        if (filtroCategoriaActivo || filtroPagoActivo) {
+            barraActiva.classList.remove('oculto');
+            barraActiva.style.display = 'flex';
+            textoActivo.textContent = filtroCategoriaActivo
+                ? `🏷️ Viendo categoría: ${filtroCategoriaActivo} (${filtrados.length} apuntes)`
+                : `💳 Viendo forma de pago: ${filtroPagoActivo} (${filtrados.length} apuntes)`;
+        } else {
+            barraActiva.classList.add('oculto');
+            barraActiva.style.display = 'none';
+        }
 
         filtrados.forEach(m => {
             if (m.tipo === 'ingreso') {
@@ -700,8 +803,9 @@
             } else {
                 gasBase += m.base;
                 ivaSop += m.cuotaIva;
-                porCat[m.categoria] = (porCat[m.categoria] || 0) + m.base;
             }
+            const cat = m.categoria || 'Otros';
+            porCat[cat] = (porCat[cat] || 0) + m.base;
 
             const signo = m.tipo === 'ingreso' ? '+' : '-';
             const claseColor = m.tipo === 'ingreso' ? 'verde' : 'rojo';
@@ -710,17 +814,16 @@
                 <div class="mov-item">
                     <div>
                         <div class="mov-concepto">${m.concepto}</div>
-                        <div class="mov-meta"><span class="mov-doc">${m.numDoc || 'S/N'}</span> · ${m.fecha} · ${m.categoria}</div>
+                        <div class="mov-meta"><span class="mov-doc">${m.numDoc || 'S/N'}</span> · ${m.fecha} · ${cat} · ${m.pago || 'Banco'}</div>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
                         <div class="mov-importe ${claseColor}">
                             ${signo}${formatoEuro(m.total)}
                             <span class="mov-iva">Base: ${formatoEuro(m.base)}</span>
                         </div>
-                        <button class="btn-del" onclick="borrarMovimiento(${m.id})">✕</button>
+                        <button class="btn-del" onclick="borrarMovimiento(${m.id})">X</button>
                     </div>
-                </div>
-            `;
+                </div>`;
 
             tablaPc.innerHTML += `
                 <tr>
@@ -728,19 +831,18 @@
                     <td><span class="mov-doc">${m.numDoc || 'S/N'}</span></td>
                     <td><span class="tag-tipo ${m.tipo === 'ingreso' ? 'tag-ing' : 'tag-gas'}">${m.tipo.toUpperCase()}</span></td>
                     <td><strong>${m.concepto}</strong></td>
-                    <td>${m.categoria}</td>
+                    <td>${cat}</td>
                     <td>${m.pago || 'Banco'}</td>
                     <td class="num-col">${formatoEuro(m.base)}</td>
                     <td class="num-col">${formatoEuro(m.cuotaIva)} (${m.pctIva}%)</td>
                     <td class="num-col ${claseColor}" style="font-weight:800;">${signo}${formatoEuro(m.total)}</td>
-                    <td><button class="btn-del" onclick="borrarMovimiento(${m.id})">🗑️</button></td>
-                </tr>
-            `;
+                    <td><button class="btn-del" onclick="borrarMovimiento(${m.id})">✕</button></td>
+                </tr>`;
         });
 
         if (filtrados.length === 0) {
-            listaMovil.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:18px 0;">Sin movimientos en este trimestre.</div>';
-            tablaPc.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#94a3b8; padding:24px;">No hay apuntes registrados en este trimestre.</td></tr>';
+            listaMovil.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:18px 0;">Sin movimientos con estos filtros.</div>';
+            tablaPc.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#94a3b8; padding:24px;">No hay apuntes registrados con los filtros seleccionados.</td></tr>';
         }
 
         const ivaLiquidar = config.regimen === 'GENERAL' ? (ivaRep - ivaSop) : ivaSop;
@@ -750,11 +852,17 @@
         document.getElementById('beneficioNeto').innerText = formatoEuro(ingBase - gasBase);
 
         const entries = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
-        desgloseDiv.innerHTML = entries.length ? '' : '<div style="color:#94a3b8; font-size:12px;">Sin gastos desglosados.</div>';
-        entries.forEach(([cat, val]) => {
-            desgloseDiv.innerHTML += `<div class="cat-fila"><span>${cat}</span><strong>${formatoEuro(val)}</strong></div>`;
-        });
+        desgloseDiv.innerHTML = entries.length === 0
+            ? '<div style="color:#94a3b8; font-size:12px;">Sin apuntes en este periodo.</div>'
+            : entries.map(([cat, val]) => {
+                const activo = filtroCategoriaActivo === cat;
+                return `<div onclick="seleccionarCategoriaFiltro('${cat.replace(/'/g, "\\'")}')" title="Pulsa para ver todos los apuntes de ${cat}" style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:4px; border-radius:8px; cursor:pointer; background:${activo ? '#dbeafe' : '#f8fafc'}; border:1px solid ${activo ? '#3b82f6' : '#e2e8f0'};">
+                    <span style="font-weight:600; color:#1e293b;">${cat} <span style="font-size:11px; color:#2563eb;">▸ ver</span></span>
+                    <strong>${formatoEuro(val)}</strong>
+                </div>`;
+            }).join('');
     }
+
 
     function dictarVoz() {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
