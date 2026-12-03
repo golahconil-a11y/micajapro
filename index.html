@@ -233,32 +233,53 @@
         </div>
 
 
-        <!-- PANEL AJUSTES EMPRESA -->
-        <div class="card card-config oculto" id="panelConfig">
-            <div class="card-title">
-                <span>⚙️ Personalización de tu Negocio</span>
-                <button class="btn-del" onclick="toggleConfig()">✕ Cerrar</button>
+                <!-- PANEL AJUSTES EMPRESA -->
+        <div class="card card-config oculto" id="panelConfig" style="border:1px solid #cbd5e1; background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+            <div class="card-title" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:16px;">
+                <span style="font-size:15px; font-weight:800; color:#0f172a;">⚙️ Personalización de tu Negocio</span>
+                <button class="btn-del" onclick="toggleConfig()" style="padding:5px 10px;">✕ Cerrar</button>
             </div>
-            <div class="form-grid">
-                <input type="text" id="cfgNombre" placeholder="Nombre de tu empresa" onchange="guardarConfig()">
-                <div class="form-row">
-                    <select id="cfgRegimen" onchange="guardarConfig()">
-                        <option value="GENERAL">Autónomo / SL (IVA General)</option>
-                        <option value="EXENTO">Exento de IVA (Art. 20 / Formación / Médico)</option>
-                        <option value="RECARGO">Comercio Minorista (Recargo Equivalencia)</option>
-                    </select>
-                    <input type="number" id="cfgIrpf" placeholder="% IRPF" onchange="guardarConfig()">
-                </div>
-                <div>
-                    <div style="font-size:11px; font-weight:700; color:#475569; margin-top:4px;">Tus categorías de gasto:</div>
-                    <div class="chips-wrap" id="listaChipsCat"></div>
-                    <div class="form-row" style="margin-top:8px;">
-                        <input type="text" id="nuevaCatInput" placeholder="Nueva categoría (ej: Amarre, Seguros...)">
-                        <button class="btn-guardar" style="padding:10px 14px;" onclick="agregarCategoria()">+ Añadir</button>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; align-items:start;">
+                <!-- Columna 1: Datos del negocio y fiscalidad -->
+                <div style="background:white; padding:16px; border-radius:12px; border:1px solid #e2e8f0; display:flex; flex-direction:column; gap:12px;">
+                    <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:#2563eb;">🏢 Datos Fiscales y Empresa</div>
+                    
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; color:#475569; margin-bottom:4px;">Nombre comercial o actividad</label>
+                        <input type="text" id="cfgNombre" placeholder="Ej. Chárter Golah" onchange="guardarConfig()" style="width:100%; box-sizing:border-box;">
                     </div>
+
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; color:#475569; margin-bottom:4px;">Régimen de IVA aplicable</label>
+                        <select id="cfgRegimen" onchange="guardarConfig()" style="width:100%; box-sizing:border-box;">
+                            <option value="GENERAL">Autónomo / SL (IVA General)</option>
+                            <option value="EXENTO">Exento de IVA (Art. 20 / Formación / Médico)</option>
+                            <option value="RECARGO">Comercio Minorista (Recargo Equivalencia)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; color:#475569; margin-bottom:4px;">% IRPF estimado (Modelo 130 / Retención)</label>
+                        <input type="number" id="cfgIrpf" placeholder="20" onchange="guardarConfig()" style="width:100%; box-sizing:border-box;">
+                    </div>
+                </div>
+
+                <!-- Columna 2: Categorías personalizadas -->
+                <div style="background:white; padding:16px; border-radius:12px; border:1px solid #e2e8f0; display:flex; flex-direction:column; gap:12px;">
+                    <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:#2563eb;">🏷️ Categorías de Ingresos y Gastos</div>
+                    
+                    <div class="chips-wrap" id="listaChipsCat" style="display:flex; flex-wrap:wrap; gap:6px; min-height:42px;"></div>
+                    
+                    <div style="display:flex; gap:8px; margin-top:4px;">
+                        <input type="text" id="nuevaCatInput" placeholder="Nueva categoría (ej: Amarre, Seguros...)" style="flex:1;">
+                        <button class="btn-guardar" style="padding:10px 16px; white-space:nowrap;" onclick="agregarCategoria()">+ Añadir</button>
+                    </div>
+                    <div style="font-size:11px; color:#64748b;">Los cambios se guardan automáticamente al escribir o añadir.</div>
                 </div>
             </div>
         </div>
+
 
         <!-- KPIs -->
         <div class="resumen-grid">
