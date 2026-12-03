@@ -262,8 +262,8 @@
 
         <!-- KPIs -->
         <div class="resumen-grid">
-            <div class="kpi"><div class="kpi-label">Ingresos Base</div><div class="kpi-val verde" id="totalIngresos">0,00 €</div></div>
-            <div class="kpi"><div class="kpi-label">Gastos Base</div><div class="kpi-val rojo" id="totalGastos">0,00 €</div></div>
+            <div class="kpi"><div class="kpi-label">Ingresos Totales (c/IVA)</div><div class="kpi-val verde" id="totalIngresos">0,00 €</div></div>
+            <div class="kpi"><div class="kpi-label">Gastos Totales (c/IVA)</div><div class="kpi-val rojo" id="totalGastos">0,00 €</div></div>
             <div class="kpi"><div class="kpi-label" id="labelImpuesto1">IVA a Liquidar (303)</div><div class="kpi-val ambar" id="totalIva">0,00 €</div></div>
             <div class="kpi"><div class="kpi-label">Beneficio Neto</div><div class="kpi-val azul" id="beneficioNeto">0,00 €</div></div>
         </div>
@@ -757,7 +757,7 @@
         listaMovil.innerHTML = '';
         tablaPc.innerHTML = '';
 
-        let ingBase = 0, gasBase = 0, ivaRep = 0, ivaSop = 0;
+        let ingBase = 0, gasBase = 0, ingTotal = 0, gasTotal = 0, ivaRep = 0, ivaSop = 0;
         let porCat = {};
 
         const filtrados = movimientos.filter(m => {
@@ -797,11 +797,13 @@
         }
 
         filtrados.forEach(m => {
-            if (m.tipo === 'ingreso') {
+                      if (m.tipo === 'ingreso') {
                 ingBase += m.base;
+                ingTotal += m.total;
                 ivaRep += m.cuotaIva;
             } else {
                 gasBase += m.base;
+                gasTotal += m.total;
                 ivaSop += m.cuotaIva;
             }
             const cat = m.categoria || 'Otros';
@@ -846,8 +848,8 @@
         }
 
         const ivaLiquidar = config.regimen === 'GENERAL' ? (ivaRep - ivaSop) : ivaSop;
-        document.getElementById('totalIngresos').innerText = formatoEuro(ingBase);
-        document.getElementById('totalGastos').innerText = formatoEuro(gasBase);
+                document.getElementById('totalIngresos').innerText = formatoEuro(ingTotal);
+        document.getElementById('totalGastos').innerText = formatoEuro(gasTotal);
         document.getElementById('totalIva').innerText = formatoEuro(ivaLiquidar);
         document.getElementById('beneficioNeto').innerText = formatoEuro(ingBase - gasBase);
 
