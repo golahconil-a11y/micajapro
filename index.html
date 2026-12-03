@@ -969,12 +969,15 @@
         }
     }
 
-    function actualizarResumenPro() {
+       function actualizarResumenPro() {
+        const anioSel = document.getElementById('filtroAnioInput') ? document.getElementById('filtroAnioInput').value : '';
         const movsTrim = movimientos.filter(m => {
             const fStr = Array.isArray(m.fecha) ? m.fecha[0] : String(m.fecha || '');
             const partes = fStr.includes('-') ? fStr.split('-') : fStr.split('/');
+            const anio = fStr.includes('-') ? partes[0] : partes[2];
             const mes = parseInt(partes[1]);
-            return Math.ceil(mes / 3) === trimestreActual;
+            const coincideAnio = !anioSel || (String(anio) === String(anioSel));
+            return coincideAnio && (Math.ceil(mes / 3) === trimestreActual);
         });
 
         // 1. Desglose por forma de pago
@@ -993,8 +996,8 @@
             contPagos.innerHTML = claves.length === 0
                 ? '<div style="font-size:12px; color:#94a3b8;">Sin movimientos en este trimestre.</div>'
                 : claves.map(k => `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px;">
-                        <span style="font-weight:600; color:#334155;">${k}</span>
+                    <div onclick="seleccionarPagoFiltro('${k.replace(/'/g, "\\'")}')" style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:4px; border-radius:8px; cursor:pointer; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px;">
+                        <span style="font-weight:600; color:#334155;">${k} <span style="font-size:11px; color:#2563eb;">▸ ver</span></span>
                         <span>
                             <span style="color:#16a34a; font-weight:700;">+${pagos[k].ing.toFixed(2)} €</span> · 
                             <span style="color:#dc2626; font-weight:700;">-${pagos[k].gas.toFixed(2)} €</span>
@@ -1008,13 +1011,14 @@
             let baseIng = 0, ivaRep = 0, baseGas = 0, ivaSop = 0;
             movsTrim.forEach(m => {
                 const b = parseFloat(m.base || 0);
-                const iv = parseFloat(m.iva || 0);
+                const iv = parseFloat(m.cuotaIva || 0);
                 if (m.tipo === 'ingreso') { baseIng += b; ivaRep += iv; }
                 else { baseGas += b; ivaSop += iv; }
             });
-            const resIva = ivaRep - ivaSop;
+            const resIva = (typeof config !== 'undefined' && config.regimen === 'GENERAL') ? (ivaRep - ivaSop) : ivaSop;
             const beneficio = baseIng - baseGas;
-            const irpfEst = beneficio > 0 ? beneficio * 0.20 : 0;
+            const pctIrpf = (typeof config !== 'undefined' && config.irpf) ? parseFloat(config.irpf) / 100 : 0.20;
+            const irpfEst = beneficio > 0 ? beneficio * pctIrpf : 0;
             const totalReservar = (resIva > 0 ? resIva : 0) + irpfEst;
 
             contFiscal.innerHTML = `
@@ -1025,18 +1029,19 @@
                         <div style="font-size:11px; color:#94a3b8;">Repercutido ${ivaRep.toFixed(2)}€ - Soportado ${ivaSop.toFixed(2)}€</div>
                     </div>
                     <div style="background:white; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
-                        <div style="font-size:11px; color:#64748b;">IRPF 20% estimado (Mod. 130)</div>
+                        <div style="font-size:11px; color:#64748b;">IRPF ${(pctIrpf * 100).toFixed(0)}% estimado (Mod. 130)</div>
                         <div style="font-size:17px; font-weight:800; color:#2563eb;">${irpfEst.toFixed(2)} €</div>
                         <div style="font-size:11px; color:#94a3b8;">Sobre beneficio neto de ${beneficio.toFixed(2)} €</div>
                     </div>
                     <div style="background:#eef2ff; padding:10px; border-radius:10px; border:1px solid #c7d2fe;">
                         <div style="font-size:11px; color:#4338ca; font-weight:700;">Total recomendado apartar</div>
                         <div style="font-size:18px; font-weight:800; color:#312e81;">${totalReservar.toFixed(2)} €</div>
-                        <div style="font-size:11px; color:#4f46e5;">Previsión trimestre ${trimestreActual}T</div>
+                        <div style="font-size:11px; color:#4f46e5;">Previsión ${trimestreActual}T ${anioSel || ''}</div>
                     </div>
                 </div>`;
         }
     }
+
 
     const renderizarOriginal = renderizar;
     renderizar = function() {
