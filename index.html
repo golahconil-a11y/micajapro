@@ -331,11 +331,15 @@
 
         <!-- ÁREA DE TRABAJO -->
         <div class="workspace-grid">
-            <div class="card">
-             
-                      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+                    <div class="card" id="panelLibroContable">
+            
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <span id="tituloListado" style="font-weight:800; font-size:15px; color:#0f172a;">Movimientos del 1T</span>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span id="tituloListado" style="font-weight:800; font-size:15px; color:#0f172a;">Movimientos del 4T</span>
+                        <button id="btnPantallaCompletaLibro" onclick="togglePantallaCompletaLibro()" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer;">⛶ Pantalla completa</button>
+                    </div>
+
                     <div style="display:flex; gap:4px; background:#f1f5f9; padding:3px; border-radius:8px;">
                         <button id="btnFiltroTodos" onclick="setFiltroTipo('todos')" style="border:none; background:#2563eb; color:white; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">Todos</button>
                         <button id="btnFiltroIngresos" onclick="setFiltroTipo('ingreso')" style="border:none; background:transparent; color:#475569; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">🟢 Ingresos</button>
@@ -1061,6 +1065,44 @@
     function toggleMenuPrincipal() {
         document.getElementById('menuDesplegablePro').classList.toggle('oculto');
     }
+        function togglePantallaCompletaLibro() {
+        const panel = document.getElementById('panelLibroContable');
+        const btn = document.getElementById('btnPantallaCompletaLibro');
+        if (!panel || !btn) return;
+        const activo = panel.dataset.fullscreen === '1';
+        if (!activo) {
+            panel.dataset.fullscreen = '1';
+            panel.style.position = 'fixed';
+            panel.style.inset = '0';
+            panel.style.zIndex = '9999';
+            panel.style.margin = '0';
+            panel.style.borderRadius = '0';
+            panel.style.overflowY = 'auto';
+            panel.style.background = '#ffffff';
+            panel.style.padding = '16px';
+            document.body.style.overflow = 'hidden';
+            btn.innerHTML = '✕ Salir pantalla completa';
+            btn.style.background = '#fee2e2';
+            btn.style.color = '#b91c1c';
+            btn.style.borderColor = '#fecaca';
+        } else {
+            panel.dataset.fullscreen = '0';
+            panel.style.cssText = '';
+            document.body.style.overflow = '';
+            btn.innerHTML = '⛶ Pantalla completa';
+            btn.style.background = '#f1f5f9';
+            btn.style.color = '#334155';
+            btn.style.borderColor = '#cbd5e1';
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        const panel = document.getElementById('panelLibroContable');
+        if (e.key === 'Escape' && panel && panel.dataset.fullscreen === '1') {
+            togglePantallaCompletaLibro();
+        }
+    });
+
 
     function esUsuarioPro() {
      if (localStorage.getItem('mcp_pro_activo') === '1' ) return true;
