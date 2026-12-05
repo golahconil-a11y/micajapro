@@ -893,21 +893,21 @@
             const fondoFila = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
             const colorSaldo = saldoAcumulado >= 0 ? '#0f172a' : '#dc2626';
 
-            listaMovil.innerHTML += `
-                <div class="mov-item">
-                    <div>
-                        <div class="mov-concepto">${m.concepto}</div>
-                        <div class="mov-meta"><span class="mov-doc">${m.numDoc || 'S/N'}</span> 📅 ${m.fecha} · 🏷️ ${cat} · 💳 ${m.pago || 'Banco'}</div>
-                        <div style="font-size:11px; color:#475569; margin-top:2px;">Saldo acumulado: <strong style="color:${colorSaldo};">${formatoEuro(saldoAcumulado)}</strong></div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <div class="mov-importe ${claseColor}">
-                            ${signo}${formatoEuro(m.total)}
-                            <span class="mov-iva">Base: ${formatoEuro(m.base)} · IVA ${m.pctIva}%</span>
+                        listaMovil.innerHTML += `
+                <div class="mov-item" style="flex-direction:column; align-items:stretch; gap:4px; padding:10px 4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div class="mov-concepto" style="font-size:14px; font-weight:700; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.concepto}</div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                            <span class="mov-importe ${claseColor}" style="font-size:15px; font-weight:800; white-space:nowrap;">${signo}${formatoEuro(m.total)}</span>
+                            <button class="btn-del" onclick="borrarMovimiento(${m.id})" style="padding:2px 6px;">✕</button>
                         </div>
-                        <button class="btn-del" onclick="borrarMovimiento(${m.id})">✕</button>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b; gap:8px;">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.fecha} · ${cat}</span>
+                        <span style="flex-shrink:0; color:#475569;">Saldo: <strong style="color:${colorSaldo};">${formatoEuro(saldoAcumulado)}</strong></span>
                     </div>
                 </div>`;
+
 
             tablaPc.innerHTML += `
                 <tr style="background:${fondoFila}; border-bottom:1px solid #e2e8f0; font-size:13px;">
