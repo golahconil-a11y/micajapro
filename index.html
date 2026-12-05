@@ -184,10 +184,9 @@
          <button class="btn-nav btn-excel" onclick="exportarCSV(); toggleMenuPrincipal();" style="display:flex; justify-content:space-between; align-items:center;"><span>📤 Exportar Excel para Gestoría (CSV)</span><span style="background:#f59e0b; color:#0f172a; font-size:9px; font-weight:900; padding:2px 6px; border-radius:99px;">PRO</span></button>
 
             <div style="height:1px; background:#334155; margin:4px 0;"></div>
-            <button class="btn-nav btn-backup" onclick="descargarCopia(); toggleMenuPrincipal();">💾 Descargar Copia de Seguridad</button>
-            <button class="btn-nav btn-backup" onclick="document.getElementById('fileImport').click(); toggleMenuPrincipal();">📂 Restaurar Copia de Seguridad</button>
+           
             <button class="btn-nav" style="background:transparent; color:#94a3b8; font-size:11px;" onclick="document.getElementById('modalLegal').classList.remove('oculto'); toggleMenuPrincipal();">⚖️ Privacidad (RGPD) y Aviso Legal</button>
-            <input type="file" id="fileImport" accept=".json" style="display:none" onchange="restaurarCopia(event)">
+          
         </div>
     </aside>
 
