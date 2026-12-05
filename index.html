@@ -470,7 +470,7 @@
     const CODIGO_PRO_VALIDO = 'CONILPRO26';
 
     function comprobarAccesoPro() {
-        const desbloqueado = localStorage.getItem('mcp_pro_activo') === '1' || usuarioNube;
+        const desbloqueado = localStorage.getItem('mcp_pro_activo') === '1' 
         const lockBox = document.getElementById('cloudLockBox');
         const loginForm = document.getElementById('cloudLoginForm');
         if (desbloqueado) {
@@ -486,6 +486,8 @@
      const cod = document.getElementById('codigoProInput').value.trim().toUpperCase();
      if (cod === CODIGO_PRO_VALIDO) {
          localStorage.setItem('mcp_pro_activo', '1');
+         localStorage.setItem('mcp_codigo_manual', '1');
+
          comprobarAccesoPro();
          alert('🎉 ¡Código PRO activado! Ya tienes acceso completo a:\n\n• ☁️ Sincronización Nube (PC ↔ Móvil)\n• 📊 Previsión Fiscal (IVA 303 + IRPF)\n• 📤 Exportar Excel para Gestoría (CSV)');
      } else {
@@ -510,11 +512,38 @@
         }
     }
 
+       let planLicenciaActual = localStorage.getItem('mcp_plan_actual') || 'gratis';
+
+    async function verificarLicenciaNube() {
+        if (!sb || !usuarioNube || !usuarioNube.email) return;
+        const { data } = await sb.from('licencias_pro')
+            .select('plan, activo, caduca_el')
+            .eq('email', usuarioNube.email.toLowerCase())
+            .maybeSingle();
+
+        const hoy = new Date().toISOString().split('T')[0];
+        if (data && data.activo && (!data.caduca_el || data.caduca_el >= hoy)) {
+            planLicenciaActual = data.plan;
+            localStorage.setItem('mcp_plan_actual', data.plan);
+            if (data.plan === 'pro' || data.plan === 'vitalicio') {
+                localStorage.setItem('mcp_pro_activo', '1');
+            } else {
+                localStorage.removeItem('mcp_pro_activo');
+            }
+        } else if (localStorage.getItem('mcp_codigo_manual') !== '1') {
+            planLicenciaActual = 'gratis';
+            localStorage.removeItem('mcp_plan_actual');
+            localStorage.removeItem('mcp_pro_activo');
+        }
+        comprobarAccesoPro();
+    }
+
     async function iniciarNube() {
         const { data: { session } } = await sb.auth.getSession();
         if (session && session.user) {
             usuarioNube = session.user;
             actualizarEstadoVisualNube(true, usuarioNube.email);
+            await verificarLicenciaNube();
             await cargarDesdeNube(false);
         }
     }
@@ -527,6 +556,7 @@
         if (error) return alert('Error al crear cuenta: ' + error.message);
         usuarioNube = data.user;
         actualizarEstadoVisualNube(true, usuarioNube.email);
+        await verificarLicenciaNube();
         await subirANube();
         alert('¡Cuenta creada! Tus datos ya están guardados en la nube.');
         document.getElementById('panelCloud').classList.add('oculto');
@@ -540,6 +570,7 @@
         if (error) return alert('Error al entrar: ' + error.message);
         usuarioNube = data.user;
         actualizarEstadoVisualNube(true, usuarioNube.email);
+        await verificarLicenciaNube();
         await cargarDesdeNube(true);
         document.getElementById('panelCloud').classList.add('oculto');
     }
@@ -547,7 +578,13 @@
     async function cerrarSesionNube() {
         await sb.auth.signOut();
         usuarioNube = null;
+        if (localStorage.getItem('mcp_codigo_manual') !== '1') {
+            planLicenciaActual = 'gratis';
+            localStorage.removeItem('mcp_plan_actual');
+            localStorage.removeItem('mcp_pro_activo');
+        }
         actualizarEstadoVisualNube(false);
+        comprobarAccesoPro();
     }
 
     let estaSubiendo = false;
@@ -985,7 +1022,7 @@
     }
 
     function esUsuarioPro() {
-     if (localStorage.getItem('mcp_pro_activo') === '1' || usuarioNube) return true;
+     if (localStorage.getItem('mcp_pro_activo') === '1' ) return true;
      alert('🔒 Función exclusiva MiCajaPro PRO\n\nIntroduce tu código de activación PRO para desbloquear:\n• ☁️ Sincronización Nube (PC ↔ Móvil)\n• 📊 Previsión Fiscal (IVA 303 + IRPF)\n• 📤 Exportar Excel para Gestoría');
      const panelCloud = document.getElementById('panelCloud');
      if (panelCloud && panelCloud.classList.contains('oculto')) toggleCloud();
