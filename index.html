@@ -694,11 +694,18 @@
         guardarConfig();
     }
 
-    function setTipo(tipo) {
+        function setTipo(tipo) {
         tipoActual = tipo;
         document.getElementById('btnTipoIngreso').className = tipo === 'ingreso' ? 'tipo-btn activo-ingreso' : 'tipo-btn';
         document.getElementById('btnTipoGasto').className = tipo === 'gasto' ? 'tipo-btn activo-gasto' : 'tipo-btn';
+        const selCat = document.getElementById('categoriaInput');
+        if (selCat && selCat.options.length > 0 && /Servicios\s*\/\s*(Ventas|Compras)/i.test(selCat.options[0].value)) {
+            const nuevaEtiqueta = tipo === 'gasto' ? 'Servicios / Compras' : 'Servicios / Ventas';
+            selCat.options[0].value = nuevaEtiqueta;
+            selCat.options[0].text = nuevaEtiqueta;
+        }
     }
+
 
     function cambiarTrimestre(trim, btn) {
         trimestreActual = trim;
