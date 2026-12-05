@@ -375,25 +375,25 @@
             </div>
         
                 <div class="vista-movil-lista" id="listaMovil"></div>
-                <div class="vista-pc-tabla">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Fecha</th>
-                                <th>Doc.</th>
-                                <th>Tipo</th>
-                                <th>Concepto / Tercero</th>
-                                <th>Categoría</th>
-                                <th>Pago</th>
-                                <th class="num-col">Base €</th>
-                                <th class="num-col">IVA €</th>
-                                <th class="num-col">Total €</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaPcBody"></tbody>
-                    </table>
-                </div>
+                       <div class="vista-pc-tabla" style="border:1px solid #cbd5e1; border-radius:12px; overflow:hidden; background:white;">
+            <table style="width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums;">
+                <thead>
+                    <tr style="background:#1e293b; color:white; font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">
+                        <th style="padding:10px 8px; border-right:1px solid #334155;">Fecha</th>
+                        <th style="padding:10px 8px; border-right:1px solid #334155;">Doc.</th>
+                        <th style="padding:10px 8px; border-right:1px solid #334155;">Concepto / Tercero</th>
+                        <th style="padding:10px 8px; border-right:1px solid #334155;">Categoría · Pago</th>
+                        <th class="num-col" style="padding:10px 8px; border-right:1px solid #334155; color:#86efac;">Ingreso (+)</th>
+                        <th class="num-col" style="padding:10px 8px; border-right:1px solid #334155; color:#fca5a5;">Gasto (-)</th>
+                        <th class="num-col" style="padding:10px 8px; border-right:1px solid #334155; color:#93c5fd;">Saldo</th>
+                        <th style="padding:10px 6px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPcBody"></tbody>
+                <tfoot id="tablaPcFoot" style="background:#f8fafc; border-top:2px solid #94a3b8; font-weight:800; font-size:13px;"></tfoot>
+            </table>
+        </div>
+
             </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
@@ -855,62 +855,97 @@
             barraActiva.style.display = 'none';
         }
 
-        filtrados.forEach(m => {
-                      if (m.tipo === 'ingreso') {
+                let saldoAcumulado = 0;
+        const ordenadosCrono = [...filtrados].sort((a, b) => {
+            const fa = Array.isArray(a.fecha) ? a.fecha[0] : String(a.fecha || '');
+            const fb = Array.isArray(b.fecha) ? b.fecha[0] : String(b.fecha || '');
+            return fa.localeCompare(fb);
+        });
+
+        ordenadosCrono.forEach((m, idx) => {
+            if (m.tipo === 'ingreso') {
                 ingBase += m.base;
                 ingTotal += m.total;
                 ivaRep += m.cuotaIva;
+                saldoAcumulado += m.total;
             } else {
                 gasBase += m.base;
                 gasTotal += m.total;
                 ivaSop += m.cuotaIva;
+                saldoAcumulado -= m.total;
             }
             const cat = m.categoria || 'Otros';
             porCat[cat] = (porCat[cat] || 0) + m.base;
 
             const signo = m.tipo === 'ingreso' ? '+' : '-';
             const claseColor = m.tipo === 'ingreso' ? 'verde' : 'rojo';
+            const fondoFila = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+            const colorSaldo = saldoAcumulado >= 0 ? '#0f172a' : '#dc2626';
 
             listaMovil.innerHTML += `
                 <div class="mov-item">
                     <div>
                         <div class="mov-concepto">${m.concepto}</div>
-                        <div class="mov-meta"><span class="mov-doc">${m.numDoc || 'S/N'}</span> · ${m.fecha} · ${cat} · ${m.pago || 'Banco'}</div>
+                        <div class="mov-meta"><span class="mov-doc">${m.numDoc || 'S/N'}</span> 📅 ${m.fecha} · 🏷️ ${cat} · 💳 ${m.pago || 'Banco'}</div>
+                        <div style="font-size:11px; color:#475569; margin-top:2px;">Saldo acumulado: <strong style="color:${colorSaldo};">${formatoEuro(saldoAcumulado)}</strong></div>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
                         <div class="mov-importe ${claseColor}">
                             ${signo}${formatoEuro(m.total)}
-                            <span class="mov-iva">Base: ${formatoEuro(m.base)}</span>
+                            <span class="mov-iva">Base: ${formatoEuro(m.base)} · IVA ${m.pctIva}%</span>
                         </div>
-                        <button class="btn-del" onclick="borrarMovimiento(${m.id})">X</button>
+                        <button class="btn-del" onclick="borrarMovimiento(${m.id})">✕</button>
                     </div>
                 </div>`;
 
             tablaPc.innerHTML += `
-                <tr>
-                    <td>${m.fecha}</td>
-                    <td><span class="mov-doc">${m.numDoc || 'S/N'}</span></td>
-                    <td><span class="tag-tipo ${m.tipo === 'ingreso' ? 'tag-ing' : 'tag-gas'}">${m.tipo.toUpperCase()}</span></td>
-                    <td><strong>${m.concepto}</strong></td>
-                    <td>${cat}</td>
-                    <td>${m.pago || 'Banco'}</td>
-                    <td class="num-col">${formatoEuro(m.base)}</td>
-                    <td class="num-col">${formatoEuro(m.cuotaIva)} (${m.pctIva}%)</td>
-                    <td class="num-col ${claseColor}" style="font-weight:800;">${signo}${formatoEuro(m.total)}</td>
-                    <td><button class="btn-del" onclick="borrarMovimiento(${m.id})">✕</button></td>
+                <tr style="background:${fondoFila}; border-bottom:1px solid #e2e8f0; font-size:13px;">
+                    <td style="padding:8px; border-right:1px solid #e2e8f0; white-space:nowrap;">${m.fecha}</td>
+                    <td style="padding:8px; border-right:1px solid #e2e8f0;"><span class="mov-doc">${m.numDoc || 'S/N'}</span></td>
+                    <td style="padding:8px; border-right:1px solid #e2e8f0;">
+                        <strong>${m.concepto}</strong>
+                        <div style="font-size:11px; color:#64748b;">Base: ${formatoEuro(m.base)} · IVA (${m.pctIva}%): ${formatoEuro(m.cuotaIva)}</div>
+                    </td>
+                    <td style="padding:8px; border-right:1px solid #e2e8f0; font-size:12px;">
+                        <div>${cat}</div>
+                        <div style="color:#64748b; font-size:11px;">${m.pago || 'Banco'}</div>
+                    </td>
+                    <td class="num-col" style="padding:8px; border-right:1px solid #e2e8f0; color:#16a34a; font-weight:700; background:#f0fdf455;">
+                        ${m.tipo === 'ingreso' ? formatoEuro(m.total) : '—'}
+                    </td>
+                    <td class="num-col" style="padding:8px; border-right:1px solid #e2e8f0; color:#dc2626; font-weight:700; background:#fef2f255;">
+                        ${m.tipo === 'gasto' ? formatoEuro(m.total) : '—'}
+                    </td>
+                    <td class="num-col" style="padding:8px; border-right:1px solid #e2e8f0; font-weight:800; color:${colorSaldo}; background:#f1f5f988;">
+                        ${formatoEuro(saldoAcumulado)}
+                    </td>
+                    <td style="padding:8px; text-align:center;"><button class="btn-del" onclick="borrarMovimiento(${m.id})">✕</button></td>
                 </tr>`;
         });
 
+        const tablaFoot = document.getElementById('tablaPcFoot');
         if (filtrados.length === 0) {
             listaMovil.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:18px 0;">Sin movimientos con estos filtros.</div>';
-            tablaPc.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#94a3b8; padding:24px;">No hay apuntes registrados con los filtros seleccionados.</td></tr>';
+            tablaPc.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:24px;">No hay apuntes registrados con los filtros seleccionados.</td></tr>';
+            if (tablaFoot) tablaFoot.innerHTML = '';
+        } else if (tablaFoot) {
+            const saldoFinal = ingTotal - gasTotal;
+            tablaFoot.innerHTML = `
+                <tr>
+                    <td colspan="4" style="padding:10px 12px; text-align:right; color:#334155; border-right:1px solid #cbd5e1;">TOTALES DEL LIBRO DE CAJA (c/IVA):</td>
+                    <td class="num-col" style="padding:10px 8px; color:#16a34a; border-right:1px solid #cbd5e1; background:#dcfce7;">${formatoEuro(ingTotal)}</td>
+                    <td class="num-col" style="padding:10px 8px; color:#dc2626; border-right:1px solid #cbd5e1; background:#fee2e2;">${formatoEuro(gasTotal)}</td>
+                    <td class="num-col" style="padding:10px 8px; color:${saldoFinal >= 0 ? '#0f172a' : '#dc2626'}; border-right:1px solid #cbd5e1; background:#e0e7ff;">${formatoEuro(saldoFinal)}</td>
+                    <td></td>
+                </tr>`;
         }
 
         const ivaLiquidar = config.regimen === 'GENERAL' ? (ivaRep - ivaSop) : ivaSop;
-                document.getElementById('totalIngresos').innerText = formatoEuro(ingTotal);
+        document.getElementById('totalIngresos').innerText = formatoEuro(ingTotal);
         document.getElementById('totalGastos').innerText = formatoEuro(gasTotal);
         document.getElementById('totalIva').innerText = formatoEuro(ivaLiquidar);
         document.getElementById('beneficioNeto').innerText = formatoEuro(ingBase - gasBase);
+
 
         const entries = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
         desgloseDiv.innerHTML = entries.length === 0
