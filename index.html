@@ -904,7 +904,8 @@
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <span style="font-size:11px; color:#64748b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.fecha} · ${cat}</span>
-                        <span style="flex-shrink:0; font-size:13px; font-weight:700; color:${saldoAcumulado >= 0 ? '#2563eb' : '#dc2626'};">Saldo: ${formatoEuro(saldoAcumulado)}</span>
+                                        <span style="flex-shrink:0; font-size:13px; font-weight:700; color:#0f172a;">Saldo: <span style="color:${saldoAcumulado >= 0 ? '#2563eb' : '#dc2626'};">${formatoEuro(saldoAcumulado)}</span></span>
+
                     </div>
                 </div>`;
 
